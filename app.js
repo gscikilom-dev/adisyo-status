@@ -1,10 +1,11 @@
 /* adisyo Systemstatus
    Daten (22.11.2026): zuerst https://adisyo.de/status.json, das der Server alle 5 Min. von UptimeRobot holt. Ist sie nicht erreichbar
-   (dann ist meist der Server selbst gestört) oder älter als 15 Min., die status.json der GitHub Action (läuft nur alle paar Stunden),
-   und wenn auch die veraltet ist, fragt die Seite UptimeRobot einmal direkt. So zeigt die Seite nie lange einen alten Stand. */
+   (dann ist meist der Server selbst gestört) oder älter als 15 Min., die status.json der GitHub Action. Ist auch die veraltet, zeigt die
+   Seite "Status gerade nicht abrufbar" statt eines alten Stands.
+   01.12.2026: kein UptimeRobot-Schlüssel und kein direkter API-Aufruf mehr in dieser öffentlichen Datei. Der Schlüssel liegt nur auf dem
+   Server (monitor.json) und als GitHub-Secret UPTIMEROBOT_KEY für tools/fetch.py. */
 (function () {
   'use strict';
-  var KEY = 'ur3836394-eaef0bbf73b88b4358f99c89';
   var SOURCES = ['https://adisyo.de/status.json', 'https://raw.githubusercontent.com/gscikilom-dev/adisyo-status/data/status.json'];
   var SETUP = 3600;            /* erste Stunde nach dem Anlegen eines Checks = Einrichtung */
   var STALE = 15 * 60;         /* status.json gilt als veraltet nach 15 Min. (Server schreibt alle 5 Min.) */
@@ -112,14 +113,6 @@
   themeIcon();
 
   /* ---------- Laden ---------- */
-  function direct() {
-    var days = localDays();
-    var body = 'api_key=' + KEY + '&format=json&custom_uptime_ranges=' + days.map(function (d) { return d[0] + '_' + d[1]; }).join('-') +
-      '&response_times=1&response_times_average=30&logs=1&logs_limit=100';
-    return fetch('https://api.uptimerobot.com/v2/getMonitors', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body, cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { if (j.stat !== 'ok') throw 0; return { generated: Math.floor(Date.now() / 1000), days: days, monitors: j.monitors }; });
-  }
   function fromFile(url) {
     return fetch(url + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
@@ -128,7 +121,6 @@
   function load() {
     fromFile(SOURCES[0])
       .catch(function () { return fromFile(SOURCES[1]); })
-      .catch(direct)
       .then(function (j) { data = j; failed = false; backoff = POLL; $('err').classList.remove('on'); render(); })
       .catch(function () { failed = true; backoff = Math.min(backoff * 2, 15 * 60000); $('err').classList.add('on'); render(); })
       .then(schedule);

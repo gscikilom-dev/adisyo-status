@@ -1,11 +1,12 @@
 # Holt den Status von UptimeRobot und schreibt status.json (läuft in GitHub Actions alle 5 Min.).
-# Der Read-only-Schlüssel ist derselbe, der ohnehin in app.js steht.
-import json, re, time, urllib.parse, urllib.request, pathlib, sys
+# Der Read-only-Schlüssel kommt aus dem GitHub-Secret UPTIMEROBOT_KEY (Umgebungsvariable), nie aus einer öffentlichen Datei.
+import json, os, time, urllib.parse, urllib.request, pathlib, sys
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from datetime import timezone
-root = pathlib.Path(__file__).resolve().parent.parent
-key = re.search(r"var KEY = '([^']+)'", (root / 'app.js').read_text(encoding='utf-8')).group(1)
+key = os.environ.get('UPTIMEROBOT_KEY', '').strip()
+if not key:
+    sys.exit('UPTIMEROBOT_KEY fehlt (GitHub: Settings > Secrets and variables > Actions). status.json bleibt unverändert.')
 try:
     tz = ZoneInfo('Europe/Berlin')
 except Exception:  # nur lokal unter Windows ohne tzdata
