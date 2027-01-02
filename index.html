@@ -109,6 +109,16 @@ h1{font-size:clamp(26px,6vw,40px);line-height:1.15;letter-spacing:-.8px;margin:0
 #tip b{font-weight:600}
 
 .inc{margin-top:22px}
+.inc>summary{cursor:pointer;list-style:none;align-items:center;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.inc>summary::-webkit-details-marker{display:none}
+.inc:not([open])>summary{padding-bottom:18px}
+.inc>summary:focus-visible{outline:2px solid var(--blue);outline-offset:-3px;border-radius:22px}
+.inc .ir{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.inc .ir b{font-size:12px;font-weight:600;min-width:22px;text-align:center;padding:1px 7px;border-radius:999px;background:var(--bg2);color:var(--ink2)}
+.inc .chev{width:16px;height:16px;flex:0 0 16px;color:var(--ink2);transition:transform .18s ease-out}
+.inc[open] .chev{transform:rotate(180deg)}
+#incs{max-height:342px;overflow-y:auto;overscroll-behavior:contain}
+@media (prefers-reduced-motion:reduce){.inc .chev{transition:none}}
 .ii{display:flex;gap:14px;padding:15px 22px;border-top:1px solid var(--line2);align-items:flex-start}
 .ii:first-of-type{border-top:0}
 .ii .d{flex:0 0 52px;text-align:center;background:var(--bg2);border-radius:12px;padding:6px 0;line-height:1.15}
@@ -168,10 +178,11 @@ footer a:hover{color:var(--ink)}
     <div id="comps"></div>
   </section>
 
-  <section class="card inc" aria-labelledby="ch2">
-    <div class="ch"><h2 id="ch2" data-t="incs">Störungen</h2><span data-t="d90">letzte 90 Tage</span></div>
+  <!-- 02.01.2027: Störungen zugeklappt (eine Zeile); wer sie sehen will, klappt sie auf, die Liste rollt in sich -->
+  <details class="card inc" id="incBox">
+    <summary class="ch"><h2 id="ch2" data-t="incs">Störungen</h2><span class="ir"><b id="incN" hidden></b><span data-t="d90">letzte 90 Tage</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
     <div id="incs"><div class="empty"><span class="sk" style="width:60%"></span></div></div>
-  </section>
+  </details>
 
   <div class="how">
     <div><b data-t="h1">Unabhängig geprüft</b><span data-t="h1t">Ein externer Dienst ruft adisyo alle 5 Minuten aus Europa auf, nicht unser eigener Server.</span></div>

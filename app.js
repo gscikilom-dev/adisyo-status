@@ -228,9 +228,10 @@
       groupIncidents(x.ms).forEach(function (r) { if (r.b > now - 90 * 86400) list.push({ g: tx[0], r: r }); });
     });
     list.sort(function (a, b) { return b.r.a - a.r.a; });
+    var nb = $('incN'); if (nb) { nb.textContent = list.length; nb.hidden = !list.length; }   /* 02.01.2027: Anzahl in der zugeklappten Zeile */
     $('incs').innerHTML = !list.length
       ? '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.3l3 3 6-6.3"/></svg>' + t('none') + '</div>'
-      : list.slice(0, 12).map(function (x) {
+      : list.map(function (x) {
         var dt = new Date(x.r.a * 1000);
         return '<div class="ii"><span class="d"><b>' + dt.getDate() + '</b><small>' + dt.toLocaleDateString(t('locale'), { month: 'short' }) + '</small></span><p>' + x.g + ' ' + t('unreach') +
           '<small>' + dt.toLocaleTimeString(t('locale'), { hour: '2-digit', minute: '2-digit' }) + ' · ' + t('dur').replace('{d}', fmtDur(x.r.b - x.r.a)) + ' · ' + (x.r.open ? t('ongoing') : t('resolved')) + '</small></p></div>';
